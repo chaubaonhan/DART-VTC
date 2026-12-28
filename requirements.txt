@@ -1,0 +1,14 @@
+numpy>=1.26
+pandas>=2.1
+pyarrow>=15
+scipy>=1.11
+scikit-learn>=1.4
+underthesea>=6.8          # word segmentation (prepare_data.py)
+
+# only for run_static.py
+fasttext-numpy2-wheel     # --model fasttext
+torch>=2.4                # --model phobert
+transformers>=4.44
+datasets>=2.20
+accelerate>=0.33
+peft>=0.12

@@ -1,0 +1,17 @@
+.env
+.env.*
+# Data, outputs and the paper (never commit)
+/outputs/
+/paper/
+*.pdf
+*.parquet
+*.csv
+*.txt
+!requirements.txt
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
