@@ -19,7 +19,6 @@ A small Python library for text classifiers that keep working when topics and wo
 <a href="#quick-start"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/start.svg" width="172" height="38" alt="Quick start"></a>
 <a href="#learn"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/learn.svg" width="172" height="38" alt="Learn in Colab"></a>
 <a href="#how-it-works"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/how.svg" width="172" height="38" alt="How it works"></a>
-<br>
 <a href="#exchange-a-part"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/exchange.svg" width="172" height="38" alt="Exchange a part"></a>
 <a href="#write-your-own-part"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/write.svg" width="172" height="38" alt="Write a part"></a>
 <a href="#compare-methods"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/compare.svg" width="172" height="38" alt="Compare"></a>

@@ -19,7 +19,6 @@ Thư viện Python nhỏ cho các bộ phân loại văn bản vẫn chạy tố
 <a href="#quick-start"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/start.vi.svg" width="172" height="38" alt="Bắt đầu nhanh"></a>
 <a href="#learn"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/learn.vi.svg" width="172" height="38" alt="Học trên Colab"></a>
 <a href="#how-it-works"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/how.vi.svg" width="172" height="38" alt="Cách hoạt động"></a>
-<br>
 <a href="#exchange-a-part"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/exchange.vi.svg" width="172" height="38" alt="Thay một phần"></a>
 <a href="#write-your-own-part"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/write.vi.svg" width="172" height="38" alt="Tự viết một phần"></a>
 <a href="#compare-methods"><img src="https://raw.githubusercontent.com/chaubaonhan/DART-VTC/main/assets/nav/compare.vi.svg" width="172" height="38" alt="So sánh"></a>
