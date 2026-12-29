@@ -2,7 +2,12 @@
 
 Versions: `1.0.x` fixes a bug, `1.x.0` adds something, `x.0.0` changes results or how the code is called.
 
-## 1.1.0
+## Unreleased
+
+- New: a Colab notebook that shows every function with its code and output, and how to improve DART, in English and Vietnamese (`notebooks/`).
+- New: README in Vietnamese. No change in the library.
+
+## 1.1.0 (2026-12-30)
 
 - Every function says what it does, what it receives and returns; the main parts say how they could be improved.
 - New: `describe(kind, name)` prints the description of a part, `code=True` also its source.
