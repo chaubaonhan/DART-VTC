@@ -14,7 +14,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
-from dart_vtc import MAX_FEATURES, MIN_DF, NGRAMS, SEED, SVM_C, scores
+from dart_vtc import scores
+from dart_vtc.core import MAX_FEATURES, MIN_DF, NGRAMS, SEED, SVM_C
 
 
 def split(df, year):

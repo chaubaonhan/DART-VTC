@@ -1,0 +1,21 @@
+name: New method, model or drift signal
+description: Propose something to add or to compare with
+labels: [new part]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [drift signal, replay strategy, time feature, temporal method, model, dataset]
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What it does
+      description: If it comes from a paper, add the link.
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes:
+      label: Results so far
+      description: The table of `benchmark(...)`, if you have one.

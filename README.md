@@ -17,7 +17,7 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4+-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![PhoBERT](https://img.shields.io/badge/🤗_Baseline-PhoBERT-FFD21E)](https://huggingface.co/vinai/phobert-base-v2)
 
-[Citation](#-citation) · [Introduction](#-introduction) · [Results](#-results) · [Installation](#%EF%B8%8F-installation) · [Usage](#-usage) · [Data](#-data)
+[Citation](#-citation) · [Introduction](#-introduction) · [Results](#-results) · [Installation](#%EF%B8%8F-installation) · [Usage](#-usage) · [Build on it](#-build-on-dart-vtc) · [Data](#-data)
 
 </div>
 
@@ -114,13 +114,16 @@ python prepare_data.py --input articles.parquet --stopwords vietnamese-stopwords
 # 2. DART-VTC and its three ablations on 2023, 2024 and 2025 (CPU)
 python run_dart.py --data news.parquet
 
-# 3. static baselines
+# 3. other temporal methods and models
+python run_benchmark.py --data news.parquet --methods static recency twf cts dart --models svm logreg
+
+# 4. static baselines of the paper
 python run_static.py --model svm      --data news.parquet
 python run_static.py --model fasttext --data news.parquet
 python run_static.py --model phobert  --data news.parquet    # needs a GPU
 ```
 
-`run_dart.py` prints the scores and writes them to `outputs/dart.csv`.
+`run_dart.py` prints the scores and writes them to `outputs/dart.csv`. The code follows the description of the method in the paper; `run_dart.py --as-released` runs the parts of the first public code (cosine distance, random replay, year × 5).
 
 <details>
 <summary><b>Settings in the code</b></summary>
@@ -130,15 +133,76 @@ python run_static.py --model phobert  --data news.parquet    # needs a GPU
 |:--|:--|
 | Text | lowercased, without punctuation, digits and stop words, segmented with `underthesea`, at least 50 tokens |
 | Classifier | TF-IDF (1–2-grams, 200,000 features, `min_df` 2, sublinear TF) and `LinearSVC` with C = 1 |
-| Year feature | normalized year × 5 |
-| Replay | 10% of the training set, drawn at random from the years before the last training year, balanced by year and topic |
+| Year feature | year normalized over the training years, one more feature |
+| Replay | 10% of the training set, balanced by year and topic: half prototypes (closest to the centroid), half boundary examples (smallest margin) |
 | Sample weight | 1 + 0.3 × label shift + 0.4 × lexical drift + 0.3 × confusion, clipped to [0.7, 2.0] |
-| Lexical drift | cosine distance between the TF-IDF centroids of a topic in consecutive years |
+| Lexical drift | Jensen-Shannon divergence between the TF-IDF term distributions of a topic in consecutive years |
 | fastText | learning rate 0.5, 15 epochs, word bigrams, 300 dimensions |
 | PhoBERT | `vinai/phobert-base-v2` with LoRA (r = 8, α = 16), maximum length 128, 3 epochs, learning rate 1e-5 |
 | Seed | 42 |
 
 </details>
+
+## 🧩 Build on DART-VTC
+
+```bash
+pip install git+https://github.com/chaubaonhan/DART-VTC.git
+```
+
+You need texts, labels and the time of each text. Any language, label set and time unit works.
+
+```python
+from dart_vtc import DARTVTC, to_period
+
+model = DARTVTC().fit(train_texts, train_labels, time=train_years)      # the method of the paper
+pred = model.predict(test_texts, time=test_years)
+
+months = to_period(train_dates, "M")                                    # drift by month, quarter ("Q") or year ("Y")
+```
+
+**DART is the core, everything around it can be exchanged:**
+
+| Part | Default | Exchange it |
+|:--|:--|:--|
+| Model | linear SVM | `DARTVTC(model="logreg")`, `"nb"`, `"sgd"`, `"xgboost"`, `"phobert"`, any scikit-learn classifier, `EncoderModel("uitnlp/CafeBERT")` |
+| Drift signals | label shift 0.3, lexical drift 0.4, confusion 0.3 | `DARTVTC(signals={"label_shift": 0.5, "confusion": 0.5})` or your own function |
+| Weights | clip(1 + score, 0.7, 2.0) | `DARTVTC(weighting=function)`, or `False` |
+| Replay | prototypes and boundary examples | `DARTVTC(replay="random")`, your own function, or `False` |
+| Year feature | normalized year | `DARTVTC(year_aware="clip")` (the future counts as the last training year), `"onehot"`, your own function, or `False` |
+| Text features | TF-IDF | `DARTVTC(features=vectorizer)`, or `"passthrough"` for embeddings |
+
+`"phobert"` and other encoders need `pip install torch transformers` and a GPU.
+
+**Compare temporal methods.** Each target period is predicted by models trained on the periods before it:
+
+```python
+from dart_vtc import DART, benchmark
+
+result = benchmark(df, methods={"static": "static", "recency": "recency", "twf": "twf", "dart": "dart",
+                                "my DART": DART(replay=my_replay)},
+                   models=["svm", "logreg"], systems={"my network": MyNetwork()})
+result.table()            # macro-F1 per period, mean, gain over the static method
+result.compare("all")     # difference to the static method with a 95% interval
+```
+
+| Method | What it does |
+|:--|:--|
+| `static` | all past texts, equal weights |
+| `window` | only the last periods |
+| `recency` | older texts count less |
+| `year` | static, with the period as a feature |
+| `replay` | static, with a random balanced replay buffer |
+| `twf` | weight by distance in time, after the temporal weighting function of [Salles et al. (2010)](https://doi.org/10.1145/1835449.1835502) |
+| `cts` | fills rare label-period pairs from neighboring periods, after [the cascaded temporal smoothing of Salles et al.](https://periodicos.ufmg.br/index.php/jidm/article/view/141) |
+| `dart` | the method of the paper |
+
+`twf` and `cts` are our own implementations, adapted to training on the past and testing on the future; they are not the authors' code. A complete system with its own training loop goes into `systems`.
+
+**Add your own part.** [`examples/new_parts.py`](examples/new_parts.py) shows a new signal, replay strategy and method in a few lines; [CONTRIBUTING.md](CONTRIBUTING.md) says how to add it to this repository. Negative results are welcome.
+
+> The gain of a temporal method depends on the data and the model. Always report the static method next to it, check `year_aware=False` too, and do not tune on the target period.
+
+**Found a bug?** Open an [issue](https://github.com/chaubaonhan/DART-VTC/issues/new/choose) with the output of `dart_vtc.show_versions()` and a short example. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## 📂 Data
 
@@ -171,11 +235,20 @@ The articles belong to their publishers and are **not** redistributed here. `pre
 
 ```
 DART-VTC/
-├── dart_vtc.py        drift scores, sample weights, replay buffer, training and evaluation
-├── prepare_data.py    cleaning and word segmentation
-├── run_dart.py        DART-VTC and its three ablations
-├── run_static.py      static baselines: SVM, fastText, PhoBERT
-└── assets/            figures of this page
+├── dart_vtc/
+│   ├── core.py          the DART core: drift signals, weights, replay
+│   ├── methods.py       DART and the temporal methods to compare with
+│   ├── models.py        SVM and the other models
+│   ├── classifier.py    DARTVTC: fit and predict
+│   ├── benchmark.py     evaluation on future periods
+│   └── registry.py      names of the exchangeable parts
+├── run_dart.py          experiment of the paper: DART-VTC and its three ablations
+├── run_benchmark.py     methods x models on future periods
+├── run_static.py        static baselines of the paper: SVM, fastText, PhoBERT
+├── prepare_data.py      cleaning and word segmentation
+├── examples/            how to add your own part
+├── tests/               run with `pytest`
+└── assets/              figures of this page
 ```
 
 ## 📬 Contact

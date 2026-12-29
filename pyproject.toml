@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dart-vtc"
+dynamic = ["version"]
+description = "DART-VTC: drift-aware replay and temporal adaptation for text classification"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Bao Nhan Chau" }, { name = "Tam Khoi Tran" }, { name = "Phuoc Tran" }]
+keywords = ["temporal drift", "text classification", "experience replay", "sample weighting", "Vietnamese"]
+dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "scikit-learn>=1.4"]
+
+[project.optional-dependencies]
+encoder = ["torch>=2.4", "transformers>=4.44"]
+xgboost = ["xgboost>=2.0"]
+
+[project.urls]
+Repository = "https://github.com/chaubaonhan/DART-VTC"
+
+[tool.setuptools]
+packages = ["dart_vtc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "dart_vtc.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
