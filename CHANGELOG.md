@@ -2,6 +2,13 @@
 
 Versions: `1.0.x` fixes a bug, `1.x.0` adds something, `x.0.0` changes results or how the code is called.
 
+## 1.1.0
+
+- Every function says what it does, what it receives and returns; the main parts say how they could be improved.
+- New: `describe(kind, name)` prints the description of a part, `code=True` also its source.
+- The repository holds the library only. The scripts of the paper's experiment (`run_dart.py`, `run_static.py`, `prepare_data.py`, `run_benchmark.py`) are in [v1.0.0](https://github.com/chaubaonhan/DART-VTC/tree/v1.0.0).
+- Same results as 1.0.0.
+
 ## 1.0.0 (2026-12-30)
 
 First version of the framework.

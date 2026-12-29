@@ -1,4 +1,8 @@
-"""Run with `pytest`. Every registered signal, replay strategy, method and model is tested, new ones included."""
+"""Run with `pytest`. Every registered part is tested, new ones included, and every function must be described."""
+import importlib
+import inspect
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,11 +13,10 @@ from sklearn.metrics import f1_score
 from sklearn.neighbors import KNeighborsClassifier
 
 import examples.new_parts as example
-from dart_vtc import (DART, DARTVTC, TemporalClassifier, TrainingData, available, benchmark, dart_samples, drift_table,
-                      register, scores, to_period)
+from dart_vtc import (DART, DARTVTC, TemporalClassifier, TrainingData, available, benchmark, dart_samples, describe,
+                      drift_table, register, scores, to_period)
 from dart_vtc.models import build_model
 from dart_vtc.registry import get
-from run_dart import RELEASED, variants
 
 NEEDS_DOWNLOAD = {"phobert"}
 
@@ -97,10 +100,11 @@ def test_year_is_normalized_over_the_training_years(train):
     assert year.ravel().tolist() == pytest.approx([0, 1, 1.2])
 
 
-@pytest.mark.parametrize("name, expected", [("DART-VTC", 53.24), ("w/o year-aware", 49.61), ("w/o replay", 53.17),
-                                            ("w/o weighting", 52.45)])
-def test_as_released_gives_the_results_of_the_first_public_code(df, name, expected):
-    r = benchmark(df, {name: variants(**RELEASED)[name]}, targets=[2025], year_scale=5.0, year_range=(2019, 2025), verbose=False)
+@pytest.mark.parametrize("method, expected", [(DART(), 53.87), (DART(year_aware=False), 49.82), (DART(replay=False), 53.22),
+                                              (DART(weighting=False), 51.83)])
+def test_results_do_not_change(df, method, expected):
+    """Macro-F1 of version 1.0.0 on the synthetic data. If this fails, the method itself has changed."""
+    r = benchmark(df, {"dart": method}, targets=[2025], verbose=False)
     assert r.scores.macro_f1[0] == pytest.approx(expected, abs=0.5)
 
 
@@ -251,3 +255,43 @@ def test_a_name_can_be_used_once():
 
 def test_scores_agree_with_scikit_learn():
     assert scores([0, 1, 1], [0, 1, 0])["macro_f1"] == pytest.approx(100 * f1_score([0, 1, 1], [0, 1, 0], average="macro"))
+
+
+# ---------------------------------------------------------------- descriptions
+def everything():
+    """Every function, class and method of the library: (name, object)."""
+    for module in ("core", "methods", "models", "classifier", "benchmark", "registry"):
+        m = importlib.import_module(f"dart_vtc.{module}")
+        for name, part in vars(m).items():
+            if getattr(part, "__module__", None) != m.__name__:
+                continue
+            yield f"{module}.{name}", part
+            if inspect.isclass(part):
+                for key, member in vars(part).items():
+                    member = getattr(member, "__func__", None) or getattr(member, "func", None) or getattr(member, "fget", None) or member
+                    if inspect.isfunction(member) and (not key.startswith("__") or key == "__len__"):
+                        yield f"{module}.{name}.{key}", member
+
+
+@pytest.mark.parametrize("name, part", list(everything()), ids=lambda v: v if isinstance(v, str) else "")
+def test_is_described(name, part):
+    """What it does, every parameter, and what it returns."""
+    text = inspect.getdoc(part)
+    assert text, f"{name} has no description"
+    inputs = [p for p in inspect.signature(part).parameters if p not in ("self", "cls", "args", "kwargs")]
+    if not inputs:
+        return
+    assert "Parameters\n----------" in text, f"{name}: the section Parameters is missing"
+    missing = [p for p in inputs if not re.search(rf"\b{re.escape(p)}\b", text.split("Parameters\n----------")[1])]
+    assert not missing, f"{name} does not describe {missing}"
+    returns = inspect.signature(part).return_annotation if inspect.isfunction(part) else "None"
+    if returns not in ("None", inspect.Signature.empty):
+        assert "Returns\n-------" in text, f"{name}: the section Returns is missing"
+
+
+@pytest.mark.parametrize("kind", ["signal", "replay", "time", "model", "method"])
+def test_describe(capsys, kind):
+    for name in available(kind):
+        describe(kind, name, code=True)
+        out = capsys.readouterr().out
+        assert name in out and "no description" not in out and ("def " in out or "class " in out)

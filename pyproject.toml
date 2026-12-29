@@ -11,6 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Bao Nhan Chau" }, { name = "Tam Khoi Tran" }, { name = "Phuoc Tran" }]
+maintainers = [{ name = "Bao Nhan Chau" }]
 keywords = ["temporal drift", "text classification", "experience replay", "sample weighting", "Vietnamese"]
 dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "scikit-learn>=1.4"]
 
@@ -20,6 +21,8 @@ xgboost = ["xgboost>=2.0"]
 
 [project.urls]
 Repository = "https://github.com/chaubaonhan/DART-VTC"
+Issues = "https://github.com/chaubaonhan/DART-VTC/issues"
+Changelog = "https://github.com/chaubaonhan/DART-VTC/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["dart_vtc"]
@@ -29,3 +32,5 @@ version = { attr = "dart_vtc.__version__" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests", "dart_vtc"]
+addopts = "--doctest-modules"

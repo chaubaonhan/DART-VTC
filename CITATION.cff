@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-title: "DART-VTC: code for drift-aware temporal adaptation in Vietnamese topic classification"
+title: "DART-VTC: drift-aware replay and temporal adaptation for text classification"
 message: "If you use this code, please cite the paper below."
 type: software
-version: 1.0.0
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/chaubaonhan/DART-VTC"
 authors:
