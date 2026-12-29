@@ -189,6 +189,6 @@ If you use this library, please cite the paper that introduced the method:
 
 Developed and maintained by **Bao Nhan Chau** ([ORCID](https://orcid.org/0009-0009-5027-314X)). The method was introduced in the paper with Tam Khoi Tran and Phuoc Tran.
 
-Contact: Bao Nhan Chau, 522h0093@student.tdtu.edu.vn · Phuoc Tran (corresponding author of the paper), tranthanhphuoc@tdtu.edu.vn
+Contact: Bao Nhan Chau, chaubaonhan89@gmail.com · Phuoc Tran (corresponding author of the paper), tranthanhphuoc@tdtu.edu.vn
 
 [MIT License](https://github.com/chaubaonhan/DART-VTC/blob/main/LICENSE)
